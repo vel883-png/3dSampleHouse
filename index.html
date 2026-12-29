@@ -7,6 +7,7 @@ header,footer,.row,nav{display:flex;align-items:center;gap:8px}
 header,footer{position:fixed;left:4%;right:4%;justify-content:space-between}
 header{top:max(4%,env(safe-area-inset-top))}footer{bottom:max(5%,env(safe-area-inset-bottom));align-items:end}
 small{font-size:11px;font-weight:650;letter-spacing:.17em;text-transform:uppercase}h1,h2{font:normal clamp(34px,4vw,68px)/1.06 Georgia;margin:8px 0;text-shadow:0 1px 8px #0005}h2{font-size:31px;margin:0}
+#roadDialog{width:min(96vw,1100px);max-width:98vw;height:min(92dvh,850px);max-height:96dvh;padding:0;overflow:hidden;border-radius:15px}#roadDialog .roadTop{height:51px;padding:5px 12px;display:flex;align-items:center;justify-content:space-between;background:#17201f}#roadDialog iframe{display:block;width:100%;height:calc(100% - 51px);border:0}
 #frontViews{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}#frontViews[hidden]{display:none}#frontViews button{min-height:38px;padding:8px 13px;font-size:12px}#frontViews button:focus-visible{outline:2px solid #eedbb1;outline-offset:2px}
 #meta{font-size:13px;color:#fff9eb}#next{background:#eedbb1;color:#17201d;border:0}
 #hint{position:fixed;left:50%;transform:translateX(-50%);top:67%;font-size:13px;white-space:nowrap;border-radius:30px;padding:10px 16px;background:#111b;pointer-events:none;transition:opacity .5s}
@@ -24,9 +25,10 @@ dialog{color:#fdfafa;background:#17201f;border:1px solid #ffffff26;width:min(94v
 <nav><button onclick="openPanel()">Rooms</button><button onclick="location.href='exterior.html'">Exterior 360°</button><button id=auto onclick="spin()" aria-label="Auto rotate">↻</button></nav></header>
 <div id=tools><button onclick="zoom(-8)" aria-label="Zoom in">+</button><button onclick="zoom(8)" aria-label="Zoom out">−</button><button onclick="resetView()" aria-label="Reset view">◎</button></div>
 <div id=hint>Drag to look around · Pinch or scroll to zoom</div>
-<footer><div><small id=level></small><h1 id=room>Loading tour…</h1><div id=meta></div><div id=frontViews hidden><button id=lookNorth onclick="focusEntrance('north')">North road</button><button id=lookFountain onclick="focusEntrance('fountain')">Fountain plinth</button></div></div><div class=row><button onclick="go(idx-1)" aria-label="Previous stop">←</button><button id=next onclick="go(idx+1)">Next room →</button></div></footer><progress max=51 value=1></progress>
+<footer><div><small id=level></small><h1 id=room>Loading tour…</h1><div id=meta></div><div id=frontViews hidden><button id=lookNorth onclick="focusEntrance('north')">North road</button><button id=lookEast onclick="focusEntrance('east')">East junction</button><button id=lookWest onclick="focusEntrance('west')">West end</button><button id=roadLayout onclick="openRoadLayout()">Road layout</button><button id=lookFountain onclick="focusEntrance('fountain')">Fountain plinth</button></div></div><div class=row><button onclick="go(idx-1)" aria-label="Previous stop">←</button><button id=next onclick="go(idx+1)">Next room →</button></div></footer><progress max=51 value=1></progress>
 <dialog><div class="row spread"><h2 id=title></h2><button onclick="dialog.close()" aria-label="Close">✕</button></div><div class=row id=tabs></div><div id=content></div><p id=desc></p></dialog>
-<script src="./entrance.js?v=1"></script>
+<dialog id=roadDialog><div class=roadTop><strong>Roads &amp; site levels · 3D overview</strong><button onclick="closeRoadLayout()" aria-label="Close road layout">✕</button></div><iframe id=roadFrame title="Interactive raised property and road network"></iframe></dialog>
+<script src="./entrance.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s),cv=$('canvas'),dialog=$('dialog'),R=[[0,180,18,"Front elevation"],[0,350,-12,"Car porch"],[0,342,-10,"Sit-out"],[0,169,0,"Foyer"],[0,320,-3,"Drawing room"],[0,145,-4,"Living & dining"],[0,350,-10,"Pool shell"],[0,155,15,"Open courtyard"],[0,257,-4,"Bedroom"],[0,285,-7,"Bedroom dressing"],[0,222,-9,"Bedroom toilet"],[0,266,0,"Pooja room"],[0,203,-3,"Master bedroom"],[0,113,-5,"Master dressing"],[0,130,-8,"Master toilet"],[0,20,-8,"Powder room"],[0,150,-8,"Kitchen"],[0,64,-8,"Utility"],[0,176,-8,"Laundry"],[0,168,4,"Main staircase"],[1,165,3,"Stair landing"],[1,340,-7,"Courtyard gallery"],[1,117,-17,"Courtyard overlook"],[1,339,1,"Hall"],[1,313,-3,"Living room"],[1,271,-4,"Bedroom"],[1,303,-5,"Bedroom dressing"],[1,260,-7,"Bedroom toilet"],[1,264,0,"Study"],[1,215,-4,"Master bedroom"],[1,108,-5,"Master dressing"],[1,151,-6,"Master toilet"],[1,177,0,"Library"],[1,43,-4,"Terrace garden"],[1,54,-1,"Home theatre"],[1,61,-4,"Gym"],[1,145,-6,"Spa"],[1,145,-7,"Sauna"],[1,40,-8,"Spa toilet"],[1,355,4,"Upper stair flight"],[2,356,0,"Terrace landing"],[2,327,-7,"Roof terrace"],[2,174,-4,"Campfire courtyard"],[2,107,-4,"Bar area"],[2,138,-5,"BBQ & serving area"],[2,183,-9,"Terrace toilet"],[2,151,3,"Mini bar area"],[2,69,4,"Relaxing area"],[2,249,-2,"Terrace garden"],[2,160,-6,"Yoga & pond area"],[2,145,-7,"DG room"]],pano=["panoramas/01.webp","panoramas/02.webp","panoramas/03.webp","panoramas/04.webp","panoramas/05.webp","panoramas/06.webp","panoramas/07.webp","panoramas/08.webp","panoramas/09.webp","panoramas/10.webp","panoramas/11.webp","panoramas/12.webp","panoramas/13.webp","panoramas/14.webp","panoramas/15.webp","panoramas/16.webp","panoramas/17.webp","panoramas/18.webp","panoramas/19.webp","panoramas/20.webp","panoramas/21.webp","panoramas/22.webp","panoramas/23.webp","panoramas/24.webp","panoramas/25.webp","panoramas/26.webp","panoramas/27.webp","panoramas/28.webp","panoramas/29.webp","panoramas/30.webp","panoramas/31.webp","panoramas/32.webp","panoramas/33.webp","panoramas/34.webp","panoramas/35.webp","panoramas/36.webp","panoramas/37.webp","panoramas/38.webp","panoramas/39.webp","panoramas/40.webp","panoramas/41.webp","panoramas/42.webp","panoramas/43.webp","panoramas/44.webp","panoramas/45.webp","panoramas/46.webp","panoramas/47.webp","panoramas/48.webp","panoramas/49.webp","panoramas/50.webp","panoramas/51.webp"];
 const levels=['Ground floor','First floor','Terrace'];
@@ -55,19 +57,23 @@ function draw(){
  ctx.putImageData(frame,0,0)
 }
 function resetView(){yaw=R[idx][1]*D;pitch=R[idx][2]*D;fov=75;draw()}
+function openRoadLayout(){if(rot)spin();$('#roadFrame').src='./exterior.html?view=roads&embed=1';$('#roadDialog').showModal()}
+function closeRoadLayout(){$('#roadDialog').close();$('#roadFrame').src='about:blank'}
+document.querySelector('#roadDialog').addEventListener('close',()=>{$('#roadFrame').src='about:blank'});
 function focusEntrance(kind){if(!active||idx>3)return;if(rot)spin();$('#hint').style.opacity=0;
- if(kind==='fountain'&&(idx===1||idx===2)){yaw=(idx===1?-85:-39)*D;pitch=(idx===1?-31:-22)*D;fov=90;}
+ if(kind==='fountain'&&idx===2){yaw=-57*D;pitch=-27*D;fov=89;}
+ else if(kind==='east'||kind==='west'){if(idx!==0){go(0,kind);return;}yaw=(kind==='east'?100:-89)*D;pitch=-18*D;fov=85;}
  else if(kind==='north'){yaw=0;pitch=(idx===0?-24:idx===1?-15:idx===2?-12:-8)*D;fov=75;}
  draw();
 }
-function go(i){
+function go(i,focus){
  dialog.close();i=(i+R.length)%R.length;idx=i;$('#frontViews').hidden=true;let id=++token,r=R[i],im=new Image();
  im.onload=()=>{if(id!==token)return;
  let source=im;if(i<4&&window.EntranceScene){try{source=EntranceScene.prepare(im,i)}catch(e){console.warn('Entrance scene enhancement unavailable',e)}}
  if(gl)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
  else {let o=source===im?document.createElement('canvas'):source;W=source.width;H=source.height;if(source===im){o.width=W;o.height=H;}let b=o.getContext('2d');if(source===im)b.drawImage(im,0,0);pixels=new Uint32Array(b.getImageData(0,0,W,H).data.buffer)}
  active=true;resetView();$('#level').textContent=levels[r[0]]+'   /   '+String(i+1).padStart(2,'0')+' of '+R.length;
- $('#room').textContent=r[3];$('#meta').textContent='Next  /  '+R[(i+1)%R.length][3];$('#frontViews').hidden=i>3;$('#lookFountain').hidden=!(i===1||i===2);$('#next').textContent=i===R.length-1?'Start again ↻':R[i+1][0]!==r[0]?'Go upstairs ↑':'Next room →';$('progress').value=i+1;
+ $('#room').textContent=r[3];$('#meta').textContent='Next  /  '+R[(i+1)%R.length][3];$('#frontViews').hidden=i>3;$('#lookFountain').hidden=i!==2;$('#next').textContent=i===R.length-1?'Start again ↻':R[i+1][0]!==r[0]?'Go upstairs ↑':'Next room →';$('progress').value=i+1;if(focus)focusEntrance(focus);
  };im.src=pano[i]
 }
 let prev=0;
@@ -78,7 +84,7 @@ let pts=new Map(),dist=()=>{let [a,b]=pts.values();return Math.hypot(a.x-b.x,a.y
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);if(rot)spin();$('#hint').style.opacity=0};
 cv.onpointermove=e=>{let a=pts.get(e.pointerId);if(!a)return;let d=pts.size===2?dist():0;pts.set(e.pointerId,e);if(d){zoom((d-dist())*.17);return}let s=fov*D/Math.max(innerHeight*.85,innerWidth*.65);yaw-=(e.x-a.x)*s;pitch=Math.min(1.56,Math.max(-1.56,pitch+(e.y-a.y)*s));draw()};
 cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId);cv.onwheel=e=>zoom(e.deltaY*.04);window.onresize=draw;
-onkeydown=e=>{if(dialog.open)return;if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)};
+onkeydown=e=>{if(dialog.open||$('#roadDialog').open)return;if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)};
 function openPanel(){fl=R[idx][0];panel();dialog.showModal()}
 function panel(){
  $('#title').textContent='Explore rooms';
@@ -87,7 +93,7 @@ function panel(){
  R.forEach(([floor,a,b,name],i)=>{if(floor!==fl)return;
  html+='<button class="'+(i===idx?'sel':'')+'" onclick="go('+i+')"><b>'+String(i+1).padStart(2,'0')+'</b>'+name+'</button>'});
  $('#content').innerHTML='<div id=rooms>'+html+'</div>';
- $('#desc').textContent='Illustrative 360° reconstruction. North road and unfinished west fountain plinth are shown at entrance stops. Unseen details, surroundings and construction progress are estimated.';
+ $('#desc').textContent='Illustrative 360° reconstruction. North road connects to east at the junction and ends at the west boundary. The unfinished fountain plinth is west of the sit-out. Roads and levels are illustrative. Unseen details, surroundings and construction progress are estimated.';
 }
 go(0);setTimeout(()=>$('#hint').style.opacity=0,5500);
 </script></html>

@@ -4,10 +4,10 @@
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 // Coordinates are normalized render units, local to each panorama; north is +Z and west -X.
 const views={
- 0:{road:[-2.4,2.4],eye:1.64,gate:null},
- 1:{road:[3.65,7.6],eye:1.58,gate:[.434,.566],fountain:{x:-1.80,z0:-1.25,z1:1.57,base:0}},
- 2:{road:[6.65,10.6],eye:1.88,gate:[.475,.526],fountain:{x:-1.94,z0:1.58,z1:4.40,base:.04}},
- 3:{road:[8.9,12.85],eye:1.88,gate:[.483,.517]}
+ 0:{road:[-1.85,2.05],eye:1.64,gate:null,origin:0,drop:0},
+ 1:{road:[3.65,7.55],eye:1.58,gate:[.434,.566],origin:-5.50,drop:.36},
+ 2:{road:[6.65,10.55],eye:1.88,gate:[.475,.526],origin:-8.50,drop:.36,fountain:{x:-2.34,z0:.78,z1:2.58,base:.13}},
+ 3:{road:[8.9,12.80],eye:1.88,gate:[.483,.517],origin:-10.75,drop:.36}
 };
 function hash(x,y,z=0){let n=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(z|0,1274126177))|0;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;}
 function shadeConcrete(x,y,z,n,material){let g=(hash(x*95,y*95,z*95)-.5)*15+(hash(x*17,y*17,z*17)-.5)*9;let a=n[1]>.5?1.08:n[0]>.5?.88:n[0]<-.5?.76:n[2]>.5?.95:.82;let base=material==='inside'?[127,119,106]:material==='lip'?[184,175,159]:[164,153,136];return base.map(c=>clamp(Math.round(c*a+g),0,255))}
@@ -20,20 +20,53 @@ function fountainBoxes(f){let x=f.x,a=f.z0,b=f.z1,y=f.base,w=.50,e=.09,h=.36;ret
  [x-w/2-.025,y+h,a-.025,x-w/2+e+.018,y+h+.035,b+.025,'lip'],[x+w/2-e-.018,y+h,a-.025,x+w/2+.025,y+h+.035,b+.025,'lip'],
  [x-w/2+.065,y+h,a-.025,x+w/2-.065,y+h+.035,a+e+.018,'lip'],[x-w/2+.065,y+h,b-e-.018,x+w/2-.065,y+h+.035,b+.025,'lip'],
  [x-w/2+e,y+.114,a+e,x+w/2-e,y+.125,b-e,'inside']];}
+// A single road network at natural grade. North road meets east road,
+// finishes at west plot edge; no street is drawn beyond the west boundary.
+function roadDistance(x,z){let n=Math.min(x+12.7,17.15-x,z+1.85,2.05-z),e=Math.min(x-13.15,17.15-x,z+21,2.05-z);return Math.max(n,e);}
+// Rasterized source panorama occlusion outline: existing walls and building stay in front.
+const frontGround=[[0,.565],[.048,.563],[.063,.638],[.120,.607],[.213,.542],[.252,.522],[.30,.535],[.43,.580],[.50,.588],[.57,.580],[.70,.535],[.752,.522],[.785,.537],[.858,.607],[.944,.638],[.960,.566],[1,.565]];
+function groundLine(u){for(let j=1;j<frontGround.length;j++){let a=frontGround[j-1],b=frontGround[j];if(u<=b[0])return a[1]+(u-a[0])/(b[0]-a[0])*(b[1]-a[1]);}return .59;}
+function asphalt(x,z,d){let fine=hash(x*120,z*120),gr=hash(x*39,z*39),broad=hash(x*3,z*3),value=117+(fine-.5)*20+(gr-.5)*12+(broad-.5)*8;let edge=clamp(d/.14,0,1),c=[value+3,value+1,value-3];if(d<.075)c=[value+20,value+15,value+6];return c}
+function vacantPlot(x,z){return z< -1.85&&(x< -12.70||x>17.15);}
 function apply(data,W,H,i){const v=views[i];if(!v)return false;let road=v.road,eye=v.eye,f=v.fountain,boxes=f?fountainBoxes(f):[];const az=new Float64Array(W),saz=new Float64Array(W),caz=new Float64Array(W);for(let x=0;x<W;x++){az[x]=((x+.5)/W-.5)*TAU;saz[x]=Math.sin(az[x]);caz[x]=Math.cos(az[x]);}
- // Asphalt plane. Its projected bounds stay outside the visible front gate; the texture is world-locked.
- const y0=Math.floor(H*.5), y1=Math.floor(H*(i===0?1:.81));
- for(let j=y0;j<y1;j++){let el=(.5-(j+.5)/H)*PI,dy=Math.sin(el),co=Math.cos(el);if(dy>=0)continue;let t=-eye/dy;
+ // Render the road on its lower natural-grade plane and preserve the raised entrance.
+ const y0=Math.floor(H*.5),y1=Math.floor(H*(i===0?1:.81));
+ for(let j=y0;j<y1;j++){let el=(.5-(j+.5)/H)*PI,dy=Math.sin(el),co=Math.cos(el);if(dy>=0)continue;let t=-(eye+v.drop)/dy;
   let xl=v.gate?Math.floor(W*v.gate[0]):0,xr=v.gate?Math.ceil(W*v.gate[1]):W;
-  for(let x=xl;x<xr;x++){let wx=t*co*saz[x],wz=t*co*caz[x];if(wz<road[0]||wz>road[1])continue;let o=(j*W+x)*4;
-   // Constrain the public street to exposed earth, never boundary walls or sky.
-   if(i!==0&&(data[o]-data[o+2]<20||data[o]<124))continue;
-   if(i===0&&((j/H<.59)||data[o]-data[o+2]<18||data[o]<120))continue;
-   let d=Math.min(wz-road[0],road[1]-wz),fine=hash(wx*115,wz*115),grain=hash(wx*34,wz*34),broad=hash(wx*3,wz*3),edge=clamp(d/.10,0,1),value=107+(fine-.5)*23+(grain-.5)*14+(broad-.5)*10;
-   let color=[value+6,value+4,value-1];if(d<.13)color=[value+25,value+20,value+10];
-   let side=v.gate?clamp(Math.min(x/W-v.gate[0],v.gate[1]-x/W)*W/3,0,1):1;
-   // A dusty narrow verge rather than invented lane markings.
-   mix(data,o,color,edge*side*.98);
+  for(let x=xl;x<xr;x++){let u=(x+.5)/W,wx=t*co*saz[x],localZ=t*co*caz[x],wz=localZ+v.origin,o=(j*W+x)*4;
+   if(i===0){
+     let line=groundLine(u),open=u>.216&&u<.783,flatland=open&&j/H>.513&&j/H<line+.014;
+     if(flatland){
+       let fade=clamp((j/H-.513)/.016,0,1)*clamp((line+.014-j/H)/.016,0,1),small=hash(wx*42,wz*42),patch=hash(wx*.29,wz*.29),
+           grass=hash(wx*2.2,wz*2.2),c=[190+small*14+patch*8-10*grass,175+small*10+patch*8-4*grass,139+small*9+patch*8-12*grass];
+       mix(data,o,c,fade*.99);
+     }
+     if(!flatland&&(j/H<line||data[o]-data[o+2]<15||data[o]<100))continue;
+     if(flatland&&j/H<.522)continue;
+   }
+   else if(data[o]-data[o+2]<20||data[o]<124)continue;
+   let d=roadDistance(wx,wz);
+   if(i===0&&d<0&&Math.abs(wx)<1.55&&wz< -1.85&&wz> -4.10){
+     const slope=.36/2.25,dx=co*saz[x],dz=co*caz[x],den=-dy-slope*dz;
+     if(den>.0001){let r=(eye+slope*1.85)/den,rx=r*dx,rz=r*dz;
+       if(Math.abs(rx)<1.48&&rz>=-4.10&&rz<=-1.85){
+         let f=clamp(Math.min(1.48-Math.abs(rx),rz+4.10,-1.85-rz)/.045,0,1),n=hash(rx*75,rz*75)*13;
+         mix(data,o,[185+n,171+n,146+n],.75*f);}}
+   }
+   if(i!==0&&localZ<road[0]-.42&&localZ>road[0]-1.05){
+     // Compact sloped approach from the raised ground to the lower road (not a invented stairway).
+     let k=clamp((localZ-(road[0]-1.05))/.63,0,1),edge=clamp(Math.min(u-v.gate[0],v.gate[1]-u)*W/4,0,1),
+      light=hash(wx*60,localZ*60)*8;mix(data,o,[184-light,171-light,148-light],k*.38*edge);
+   }
+   if(d<0){if(i===0&&vacantPlot(wx,wz)){
+       // Bare nearby vacant land; retain distant vegetation and unobserved skyline from the source.
+       const h=hash(wx*29,wz*29),patch=hash(wx*.85,wz*.85),c=[196+12*h+8*patch,177+9*h+9*patch,144+8*h+8*patch];
+       mix(data,o,c,.16+(.13*patch));}
+     if(d>-.30&&i===0)mix(data,o,[190,174,146],(1+d/.30)*.25);
+     continue;}
+   if(i!==0&&(localZ<road[0]||localZ>road[1]))continue;
+   const color=asphalt(wx,wz,d),side=v.gate?clamp(Math.min(u-v.gate[0],v.gate[1]-u)*W/3,0,1):1;
+   mix(data,o,color,clamp(d/.065,0,1)*side*.99);
   }
  }
  if(!f)return true;

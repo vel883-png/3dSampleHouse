@@ -48,9 +48,9 @@ footer{position:fixed;left:4%;right:4%;bottom:max(26px,env(safe-area-inset-botto
 <text x="17" y="64" fill="#c3d0cc" text-anchor="middle" font-size="10" font-weight="700">W</text>
 <path id="needle" d="M60 23L65 39 60 36 55 39Z" fill="#fce7ac"/>
 </svg></div>
-<footer><div><div class="kicker" id="side">North-east / Exterior</div><h1 class="headline" id="heading">North-facing house</h1><div class="meta" id="meta">Roads on the north, east and south. West boundary without a road. Illustrative reconstruction; road widths, surfacing and unobserved elevations are estimated.</div></div>
-<div class="directions" aria-label="Select an exterior view"><button data-view="north">N · Front</button><button data-view="east">E</button><button data-view="south">S</button><button data-view="west">W</button><button data-view="overview">Overview</button><button data-view="fountain">Fountain</button></div></footer>
+<footer><div><div class="kicker" id="side">North-east / Exterior</div><h1 class="headline" id="heading">North-facing house</h1><div class="meta" id="meta">North road joins the east road and ends at the west property boundary. Vacant land and streets at natural grade; property raised. Illustrative levels and widths.</div></div>
+<div class="directions" aria-label="Select an exterior view"><button data-view="north">N · Front</button><button data-view="east">E</button><button data-view="south">S</button><button data-view="west">W</button><button data-view="overview">Overview</button><button data-view="fountain">Fountain</button><button data-view="junction">Road junction</button></div></footer>
 <div id="fallback"><div><h2>Exterior view needs WebGL</h2><p>Open this page in a recent version of Chrome or Safari with graphics acceleration enabled.</p><a href="./index.html" class="btn">Return to interior tour</a></div></div>
-<script src="./exterior.js?v=2"></script>
+<script>if(new URLSearchParams(location.search).get("embed")==="1"){document.querySelector(".nav a").style.display="none"}</script><script src="./exterior.js?v=3"></script>
 </body>
 </html>

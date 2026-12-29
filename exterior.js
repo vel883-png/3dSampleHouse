@@ -48,14 +48,24 @@ function frontWindow(x,y,z,w,h,face=-1){
 }
 // U-shaped street network; north is negative Z, east positive X. West has no road.
 box(0,-.31,0,54,.55,54,M.grass);
-box(0,-.045,0,16.6,.12,15.4,M.soil);
-box(1.95,.015,-9.55,20.7,.065,3.65,M.road);
+// Natural-grade vacant land on either side and beyond the southern road.
+box(-16.1,-.013,.20,15.2,.035,20.8,M.soil);
+box(19.6,-.013,.25,14.7,.035,20.8,M.soil);
+box(0,-.013,18.4,38.2,.035,13.5,M.soil);
+box(0,.19,0,16.10,.46,14.90,M.soil);
+const rise=.42;
+box(2.075,.015,-9.55,20.25,.065,3.65,M.road);
 box(10.18,.015,0,3.8,.065,15.55,M.road);
-box(1.95,.015,9.55,20.7,.065,3.65,M.road);
+box(2.075,.015,9.55,20.25,.065,3.65,M.road);
 for(let [x,z,w,d] of [[0,-7.85,16.6,.35],[8.45,0,.30,15.4],[0,7.85,16.6,.35],[0,-11.43,16.6,.18],[12.19,0,.18,15.4],[0,11.43,16.6,.18]])box(x,.058,z,w,.10,d,M.curb);
 // Road surface joints are illustrative, not signs of exact actual paving.
 for(let z of [-9.55,9.55])for(let i=-7;i<=11;i+=3)box(i,.053,z,1.0,.003,.035,mat('curb'));
 for(let z=-6;z<=6;z+=3)box(10.18,.053,z,.035,.003,1.0,mat('curb'));
+// A sloped entry apron connects the lower street to the elevated property.
+quad([-2.52,.055,-8.25],[2.52,.055,-8.25],[2.52,rise+.08,-7.30],[-2.52,rise+.08,-7.30],M.concrete,[0,.913,-.408]);
+tri([-2.52,.055,-8.25],[-2.52,rise+.08,-7.30],[-2.52,.055,-7.30],M.concrete,[-1,0,0]);
+tri([2.52,.055,-8.25],[2.52,.055,-7.30],[2.52,rise+.08,-7.30],M.concrete,[1,0,0]);
+const raisedStart=V.length;
 box(0,.035,0,10.7,.15,10.5,M.concrete);
 box(0,.047,-6.25,6.7,.11,2.3,M.dirt);
 // Plot boundary: low concrete walls and open north entrance.
@@ -87,14 +97,14 @@ for(let z of [-2.58,.18,2.83]){sideWindowX(xL-.15,1.78,z,1.46,1.30,-1);sideWindo
 for(let x of [-3.22,.05,3.2])frontWindow(x,1.76,zS+.15,1.43,1.30,1);
 // Exposed portico columns, steps and projecting slabs.
 // Unfinished fountain plinth, aligned north-south just west of porch and sit-out.
-const fountainX=-2.18,fountainZ=-4.25;
-wall(fountainX,fountainZ,.64,3.05,.23,.47,M.concrete);
-wall(fountainX-.27,fountainZ,.10,3.05,.47,.68,M.concrete);
-wall(fountainX+.27,fountainZ,.10,3.05,.47,.68,M.concrete);
-for(let dz of [-1.48,1.48])wall(fountainX,fountainZ+dz,.64,.10,.47,.68,M.concrete);
-slab(fountainX,fountainZ,.42,2.80,.48,M.dark,.035);
-for(let dx of [-.27,.27])slab(fountainX+dx,fountainZ,.14,3.08,.692,M.edge,.055);
-for(let dz of [-1.48,1.48])slab(fountainX,fountainZ+dz,.64,.13,.692,M.edge,.055);
+const fountainX=-2.18,fountainZ=-3.43;
+wall(fountainX,fountainZ,.64,1.80,.23,.47,M.concrete);
+wall(fountainX-.27,fountainZ,.10,1.80,.47,.68,M.concrete);
+wall(fountainX+.27,fountainZ,.10,1.80,.47,.68,M.concrete);
+for(let dz of [-.85,.85])wall(fountainX,fountainZ+dz,.64,.10,.47,.68,M.concrete);
+slab(fountainX,fountainZ,.42,1.58,.48,M.dark,.035);
+for(let dx of [-.27,.27])slab(fountainX+dx,fountainZ,.14,1.83,.692,M.edge,.055);
+for(let dz of [-.85,.85])slab(fountainX,fountainZ+dz,.64,.13,.692,M.edge,.055);
 for(let x of [-2.82,2.82]){column(x,-5.25,.30,y1-.12,M.concrete,.44);column(x,-3.83,.30,y1-.12,M.concrete,.34)}
 for(let k=0;k<3;k++)slab(0,-6.12+k*.19,5.7,1.2-k*.27,.11+k*.10,M.concrete,.12);
 slab(0,-3.15,5.85,5.40,y1,M.edge,.32);
@@ -155,14 +165,16 @@ for(let i=0;i<3;i++)box(6.42,.25+i*.11,-2.10+i*.30,1.68,.16,.3,M.concrete);
 // Small construction details, limited to anonymous geometry.
 for(let i=0;i<32;i++){let x=-6.9+rand()*1.3,z=-5.7+rand()*10.9;box(x,.09+rand()*.05,z,.17+rand()*.1,.10+rand()*.07,.15+rand()*.12,M.curb)}
 for(let x of [-3.25,3.52]){box(x,.82,-5.79,.045,1.6,.045,M.wood);box(x,1.85,-5.79,.045,1.7,.045,M.wood)}
+// Raise the property, walls, steps and the structure as one coherent assembly.
+for(let i=raisedStart+1;i<V.length;i+=10)V[i]+=rise;
 // Landscape context is generic, without local identifiable landmarks.
 function cylinder(x,z,r1,r2,y0,y1,m,n=10){for(let i=0;i<n;i++){let a=i*TAU/n,b=(i+1)*TAU/n;let A=[x+r1*Math.cos(a),y0,z+r1*Math.sin(a)],B=[x+r1*Math.cos(b),y0,z+r1*Math.sin(b)],C=[x+r2*Math.cos(b),y1,z+r2*Math.sin(b)],D=[x+r2*Math.cos(a),y1,z+r2*Math.sin(a)];let nrm=norm([Math.cos((a+b)/2),(r1-r2)/(y1-y0),Math.sin((a+b)/2)]);quad(A,B,C,D,m,nrm);tri([x,y1,z],D,C,m,[0,1,0]);}}
 function ellipsoid(x,y,z,rx,ry,rz,m,n=12,k=7){for(let j=0;j<k;j++){let p0=-PI/2+PI*j/k,p1=-PI/2+PI*(j+1)/k;for(let i=0;i<n;i++){let a0=TAU*i/n,a1=TAU*(i+1)/n;const p=(a,b)=>[x+rx*Math.cos(a)*Math.cos(b),y+ry*Math.sin(b),z+rz*Math.sin(a)*Math.cos(b)];let A=p(a0,p0),B=p(a1,p0),C=p(a1,p1),D=p(a0,p1);let mid=norm([(A[0]+B[0]+C[0]+D[0]-4*x)/rx,(A[1]+B[1]+C[1]+D[1]-4*y)/ry,(A[2]+B[2]+C[2]+D[2]-4*z)/rz]);quad(A,B,C,D,m,mid);}}}
 function tree(x,z,h){cylinder(x,z,.12,.075,0,h*.75,M.trunk,9);for(let i=0;i<4;i++){let a=i*TAU/4+rand()*.5;ellipsoid(x+Math.cos(a)*h*.16,h*.73+rand()*.34,z+Math.sin(a)*h*.16,h*.30,h*.33,h*.27,[M.leaf1,M.leaf2,M.leaf3,M.leaf2][i]);}ellipsoid(x,h*.98,z,h*.31,h*.23,h*.29,M.leaf2)}
-for(let i=0;i<11;i++){tree(-12.5-rand()*5.2,-13+i*2.65+(rand()-.5),2.7+rand()*1.8)}
-for(let i=0;i<8;i++){tree(-11+i*3.5,-15.0-rand()*2,2.4+rand()*2.4);tree(-12+i*3.7,14.9+rand()*1.9,2.5+rand()*2.2)}
-for(let i=0;i<6;i++)tree(15.5+rand()*2.8,-12+i*4.6,2.6+rand()*1.8);
-for(let i=0;i<30;i++){let x=-10.3-rand()*4,z=-12+rand()*25;ellipsoid(x,.24,z,.35+rand()*.26,.26+rand()*.25,.37,M.leaf3,8,4);}
+for(let i=0;i<11;i++){tree(-22.0-rand()*2.0,-13+i*2.65+(rand()-.5),2.7+rand()*1.8)}
+for(let i=0;i<8;i++){tree(-11+i*3.5,-21.0-rand()*2,2.4+rand()*2.4);tree(-12+i*3.7,23.9+rand()*1.9,2.5+rand()*2.2)}
+for(let i=0;i<6;i++)tree(25.0+rand()*1.1,-12+i*4.6,2.6+rand()*1.8);
+for(let i=0;i<30;i++){let x=-21.0-rand()*4,z=-12+rand()*25;ellipsoid(x,.24,z,.35+rand()*.26,.26+rand()*.25,.37,M.leaf3,8,4);}
 const count=V.length/10;
 function matmul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
 function look(eye,target){let z=norm(sub(eye,target)),x=norm(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1])}
@@ -210,15 +222,15 @@ const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));const mobile=()=>innerWidth<650;
 function projection(m,p){let [x,y,z]=p;let w=m[3]*x+m[7]*y+m[11]*z+m[15];return [(m[0]*x+m[4]*y+m[8]*z+m[12])/w,(m[1]*x+m[5]*y+m[9]*z+m[13])/w,w];}
 function updateLabels(vp,eye){
  for(let [id,p,n] of [['northLabel',[0,.22,-9.55],[0,0,-1]],['eastLabel',[10.4,.22,0],[1,0,0]],['southLabel',[0,.22,9.55],[0,0,1]]]){
- let t=projection(vp,p),visible=focus==='site'&&t[2]>0&&Math.abs(t[0])<.95&&Math.abs(t[1])<.85&&dot(norm([eye[0],0,eye[2]]),n)>-.12;
+ let t=projection(vp,p),visible=focus!=='fountain'&&t[2]>0&&Math.abs(t[0])<.95&&Math.abs(t[1])<.85&&dot(norm([eye[0],0,eye[2]]),n)>-.12;
  let el=$(id);el.style.display=visible?'block':'none';el.style.left=((t[0]+1)*50)+'%';el.style.top=((1-t[1])*50)+'%';}
- let t=projection(vp,[fountainX,.72,fountainZ]),el=$('fountainLabel');
+ let t=projection(vp,[fountainX,.72+rise,fountainZ]),el=$('fountainLabel');
  el.style.display=focus==='fountain'&&t[2]>0&&Math.abs(t[0])<.95&&Math.abs(t[1])<.85?'block':'none';el.style.left=((t[0]+1)*50)+'%';el.style.top=((1-t[1])*50-4)+'%';
  $('needle').style.transform='rotate('+(-theta*180/PI)+'deg)';
  let a=((theta%TAU)+TAU)%TAU,labels=['North','North-east','East','South-east','South','South-west','West','North-west'];
- $('side').textContent=focus==='fountain'?'North frontage / Fountain plinth':labels[Math.round(a/(PI/4))%8]+' / Exterior';
- $('heading').textContent=focus==='fountain'?'Fountain plinth':'North-facing house';
- $('meta').textContent=focus==='fountain'?'Unfinished fountain plinth, west of the sit-out and car porch.':'Roads on the north, east and south. West boundary without a road. Illustrative reconstruction; road widths, surfacing and unobserved elevations are estimated.';
+ $('side').textContent=focus==='fountain'?'West of sit-out / Fountain plinth':focus==='roads'?'Natural road level / Raised property':labels[Math.round(a/(PI/4))%8]+' / Exterior';
+ $('heading').textContent=focus==='fountain'?'Fountain plinth':focus==='roads'?'Connected roads':'North-facing house';
+ $('meta').textContent=focus==='fountain'?'Unfinished fountain plinth beside the west edge of the sit-out.':'North road joins the east road and ends at the west property boundary. Vacant land and streets at natural grade; property raised. Illustrative levels and widths.';
 }
 // CPU rasterizer: same full geometry and depth-tested orbit on browsers without WebGL.
 let cpuData,depth;
@@ -250,7 +262,7 @@ function render(){const scale=Math.min(devicePixelRatio,gl?1.65:1, (gl?1600:950)
  let eye=[target[0]+rr*Math.sin(theta)*Math.cos(pitch),target[1]+rr*Math.sin(pitch),target[2]-rr*Math.cos(theta)*Math.cos(pitch)];let vp=matmul(perspective(fov,aspect,.1,120),look(eye,target));
  if(gl){gl.viewport(0,0,w,h);gl.clearColor(.59,.74,.80,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc.uVP,false,vp);gl.uniform3fv(loc.uEye,eye);gl.drawArrays(gl.TRIANGLES,0,count);}else software(vp,eye,w,h);
  updateLabels(vp,eye);}
-function choose(name){let v={north:[0,.38,29],east:[PI/2,.45,31],south:[PI,.45,31],west:[3*PI/2,.44,31],overview:[PI/4,1.04,35],fountain:[.13,.56,11.6]}[name];if(!v)return;theta=v[0];pitch=v[1];radius=v[2];selected=name;focus=name==='fountain'?'fountain':'site';target.splice(0,3,...(focus==='fountain'?[fountainX,.82,fountainZ]:[0,2.25,0]));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));render();}
+function choose(name){let v={north:[0,.38,29],east:[PI/2,.45,31],south:[PI,.45,31],west:[3*PI/2,.44,31],overview:[PI/4,1.04,35],roads:[PI/4,.93,35],junction:[PI/3,.82,22],fountain:[.13,.56,11.6]}[name];if(!v)return;theta=v[0];pitch=v[1];radius=v[2];selected=name;focus=name==='fountain'?'fountain':name==='roads'||name==='junction'?'roads':'site';target.splice(0,3,...(focus==='fountain'?[fountainX,.82+rise,fountainZ]:name==='junction'?[6,1,-6]:[0,2.25,0]));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));render();}
 function reset(){theta=.50;pitch=.53;radius=31.8;selected='';focus='site';target.splice(0,3,0,2.25,0);document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));render()}
 function rotate(t){if(!auto)return;if(prev)theta=(theta+Math.min(t-prev,50)*.00028)%TAU;prev=t;render();frame=requestAnimationFrame(rotate);}
 function toggle(){auto=!auto;elAuto.classList.toggle('active',auto);elAuto.setAttribute('aria-pressed',String(auto));if(auto){prev=0;frame=requestAnimationFrame(rotate);}else cancelAnimationFrame(frame)}
@@ -264,5 +276,5 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();stop();zoom(Math.exp(e.de
 window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key)){e.preventDefault();stop();if(e.key==='ArrowLeft')theta+=.16;if(e.key==='ArrowRight')theta-=.16;if(e.key==='ArrowUp')pitch=clamp(pitch+.1,.12,1.2);if(e.key==='ArrowDown')pitch=clamp(pitch-.1,.12,1.2);if(e.key==='+')zoom(.9);if(e.key==='-')zoom(1.1);render();}});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{stop();choose(b.dataset.view)}));
 elAuto.addEventListener('click',toggle);$('plus').addEventListener('click',()=>{stop();zoom(.87)});$('minus').addEventListener('click',()=>{stop();zoom(1.15)});$('reset').addEventListener('click',()=>{stop();reset()});
-window.addEventListener('resize',render);render();
+window.addEventListener('resize',render);if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('view')==='roads')choose('roads');else render();
 })();
