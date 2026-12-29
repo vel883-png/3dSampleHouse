@@ -230,6 +230,16 @@ function ellipsoid(x,y,z,rx,ry,rz,m,n=12,k=7){for(let j=0;j<k;j++){let p0=-PI/2+
 function tree(x,z,h){cylinder(x,z,.12,.075,0,h*.75,M.trunk,9);for(let i=0;i<4;i++){let a=i*TAU/4+rand()*.5;ellipsoid(x+Math.cos(a)*h*.16,h*.73+rand()*.34,z+Math.sin(a)*h*.16,h*.30,h*.33,h*.27,[M.leaf1,M.leaf2,M.leaf3,M.leaf2][i]);}ellipsoid(x,h*.98,z,h*.31,h*.23,h*.29,M.leaf2)}
 for(let i=4;i<8;i++){tree(-32+i*6.1,24.2+rand()*1.9,2.5+rand()*2.2)}
 for(let i=1;i<6;i++)tree(25.0+rand()*1.1,-12+i*4.6,2.6+rand()*1.8);
+// Low, scattered roadside plants beyond the north road; no tall trees or new buildings.
+function roadsideShrub(x,z,h){
+ cylinder(x,z,.035,.019,0,h*.58,M.trunk,7);
+ for(let i=0;i<9;i++){
+  const a=i*2.39996, spread=h*(.12+.26*rand());
+  ellipsoid(x+Math.cos(a)*spread,h*(.35+.31*rand()),z+Math.sin(a)*spread,h*(.16+.11*rand()),h*(.20+.12*rand()),h*(.16+.11*rand()),[M.leaf1,M.leaf2,M.leaf3][i%3],7,4);
+ }
+ ellipsoid(x,h*.78,z,h*.20,h*.19,h*.19,M.leaf2,8,5);
+}
+for(let [x,z,h] of [[-10.0,-13.0,.62],[-5.5,-14.1,.78],[-2.5,-12.9,.72],[-.7,-15.0,.58],[1.8,-12.6,.71],[4.9,-14.6,.85],[7.3,-13.1,.59],[-21.0,-13.5,.62],[-27.0,-12.8,.77]])roadsideShrub(x,z,h);
 const count=V.length/10;
 function matmul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
 function look(eye,target){let z=norm(sub(eye,target)),x=norm(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1])}
