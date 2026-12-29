@@ -20,7 +20,7 @@ dialog{color:#fdfafa;background:#17201f;border:1px solid #ffffff26;width:min(94v
 </style>
 <canvas></canvas><div id=shade></div>
 <header><div id=brand><div>Courtyard House</div><small>Under construction · 360° reconstruction</small></div>
-<nav><button onclick="openPanel()">Rooms</button><button id=auto onclick="spin()" aria-label="Auto rotate">↻</button></nav></header>
+<nav><button onclick="openPanel()">Rooms</button><button onclick="location.href='exterior.html'">Exterior 360°</button><button id=auto onclick="spin()" aria-label="Auto rotate">↻</button></nav></header>
 <div id=tools><button onclick="zoom(-8)" aria-label="Zoom in">+</button><button onclick="zoom(8)" aria-label="Zoom out">−</button><button onclick="resetView()" aria-label="Reset view">◎</button></div>
 <div id=hint>Drag to look around · Pinch or scroll to zoom</div>
 <footer><div><small id=level></small><h1 id=room>Loading tour…</h1><div id=meta></div></div><div class=row><button onclick="go(idx-1)" aria-label="Previous stop">←</button><button id=next onclick="go(idx+1)">Next room →</button></div></footer><progress max=51 value=1></progress>
