@@ -34,7 +34,7 @@ footer{position:fixed;left:4%;right:4%;bottom:max(26px,env(safe-area-inset-botto
 <header><div class="brand"><div>Courtyard House</div><small>Under construction · exterior 360°</small></div>
 <div class="nav"><a class="btn" href="./index.html">← Interior tour</a><button id="auto" aria-pressed="false">↻ Auto rotate</button></div></header>
 <div id="notice">Drag to orbit · Pinch to zoom · North-facing front</div>
-<div id="labelLayer" aria-hidden="true"><span id="northLabel" class="road-label">NORTH ROAD</span><span id="eastLabel" class="road-label">EAST ROAD</span><span id="southLabel" class="road-label">SOUTH ROAD</span></div>
+<div id="labelLayer" aria-hidden="true"><span id="northLabel" class="road-label">NORTH ROAD</span><span id="eastLabel" class="road-label">EAST ROAD</span><span id="southLabel" class="road-label">SOUTH ROAD</span><span id="fountainLabel" class="road-label" style="display:none">FOUNTAIN PLINTH</span></div>
 <div id="tools"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="reset" aria-label="Reset view">◎</button></div>
 <div id="compass" aria-label="North, east and south roads; west boundary">
 <svg viewBox="0 0 120 120" role="img">
@@ -49,8 +49,8 @@ footer{position:fixed;left:4%;right:4%;bottom:max(26px,env(safe-area-inset-botto
 <path id="needle" d="M60 23L65 39 60 36 55 39Z" fill="#fce7ac"/>
 </svg></div>
 <footer><div><div class="kicker" id="side">North-east / Exterior</div><h1 class="headline" id="heading">North-facing house</h1><div class="meta" id="meta">Roads on the north, east and south. West boundary without a road. Illustrative reconstruction; road widths, surfacing and unobserved elevations are estimated.</div></div>
-<div class="directions" aria-label="Select an exterior view"><button data-view="north">N · Front</button><button data-view="east">E</button><button data-view="south">S</button><button data-view="west">W</button><button data-view="overview">Overview</button></div></footer>
+<div class="directions" aria-label="Select an exterior view"><button data-view="north">N · Front</button><button data-view="east">E</button><button data-view="south">S</button><button data-view="west">W</button><button data-view="overview">Overview</button><button data-view="fountain">Fountain</button></div></footer>
 <div id="fallback"><div><h2>Exterior view needs WebGL</h2><p>Open this page in a recent version of Chrome or Safari with graphics acceleration enabled.</p><a href="./index.html" class="btn">Return to interior tour</a></div></div>
-<script src="./exterior.js"></script>
+<script src="./exterior.js?v=2"></script>
 </body>
 </html>

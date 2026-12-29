@@ -4,7 +4,8 @@
 'use strict';
 const canvas=document.getElementById('scene'),$=id=>document.getElementById(id);
 const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
-if(!gl){$('fallback').style.display='grid';return;}
+const ctx=gl?null:canvas.getContext('2d',{alpha:false});
+if(!gl&&!ctx){$('fallback').style.display='grid';return;}
 const V=[],PI=Math.PI,TAU=2*PI;
 const palette={
  white:[.79,.77,.70],edge:[.93,.91,.85],plaster:[.88,.85,.77],wall:[.76,.75,.69],
@@ -85,6 +86,15 @@ frontWindow(0,1.61,-2.73,1.55,2.28,-1);
 for(let z of [-2.58,.18,2.83]){sideWindowX(xL-.15,1.78,z,1.46,1.30,-1);sideWindowX(xR+.15,1.78,z,1.66,1.36,1);}
 for(let x of [-3.22,.05,3.2])frontWindow(x,1.76,zS+.15,1.43,1.30,1);
 // Exposed portico columns, steps and projecting slabs.
+// Unfinished fountain plinth, aligned north-south just west of porch and sit-out.
+const fountainX=-2.18,fountainZ=-4.25;
+wall(fountainX,fountainZ,.64,3.05,.23,.47,M.concrete);
+wall(fountainX-.27,fountainZ,.10,3.05,.47,.68,M.concrete);
+wall(fountainX+.27,fountainZ,.10,3.05,.47,.68,M.concrete);
+for(let dz of [-1.48,1.48])wall(fountainX,fountainZ+dz,.64,.10,.47,.68,M.concrete);
+slab(fountainX,fountainZ,.42,2.80,.48,M.dark,.035);
+for(let dx of [-.27,.27])slab(fountainX+dx,fountainZ,.14,3.08,.692,M.edge,.055);
+for(let dz of [-1.48,1.48])slab(fountainX,fountainZ+dz,.64,.13,.692,M.edge,.055);
 for(let x of [-2.82,2.82]){column(x,-5.25,.30,y1-.12,M.concrete,.44);column(x,-3.83,.30,y1-.12,M.concrete,.34)}
 for(let k=0;k<3;k++)slab(0,-6.12+k*.19,5.7,1.2-k*.27,.11+k*.10,M.concrete,.12);
 slab(0,-3.15,5.85,5.40,y1,M.edge,.32);
@@ -181,7 +191,8 @@ const dvs=`#version 300 es
 layout(location=0)in vec3 aPos;uniform mat4 uLight;void main(){gl_Position=uLight*vec4(aPos,1.);}`;
 const dfs=`#version 300 es
 precision mediump float;void main(){}`;
-let main,dep;
+let main,dep,loc={};
+if(gl){
 try{main=program(vs,fs);dep=program(dvs,dfs);}catch(e){console.error(e);$('fallback').style.display='grid';return;}
 const vao=gl.createVertexArray();gl.bindVertexArray(vao);const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);
 for(let [i,n,off] of [[0,3,0],[1,3,3],[2,3,6],[3,1,9]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,off*4);}
@@ -191,29 +202,60 @@ const shadowFB=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,shadowFB
 if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){$('fallback').style.display='grid';return;}
 gl.enable(gl.DEPTH_TEST);
 gl.viewport(0,0,1536,1536);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(dep);gl.uniformMatrix4fv(gl.getUniformLocation(dep,'uLight'),false,lightVP);gl.drawArrays(gl.TRIANGLES,0,count);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(main);
-const loc={};for(let k of ['uVP','uLight','uSun','uEye','uShadow'])loc[k]=gl.getUniformLocation(main,k);
+for(let k of ['uVP','uLight','uSun','uEye','uShadow'])loc[k]=gl.getUniformLocation(main,k);
 gl.uniformMatrix4fv(loc.uLight,false,lightVP);gl.uniform3fv(loc.uSun,sun);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,depthTex);gl.uniform1i(loc.uShadow,0);
-const target=[0,2.25,0];let theta=.50,pitch=.53,radius=31.8,auto=false,frame=0,prev=0,selected='';const elAuto=$('auto');
+}
+const target=[0,2.25,0];let theta=.50,pitch=.53,radius=31.8,auto=false,frame=0,prev=0,selected='',focus='site';const elAuto=$('auto');
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));const mobile=()=>innerWidth<650;
 function projection(m,p){let [x,y,z]=p;let w=m[3]*x+m[7]*y+m[11]*z+m[15];return [(m[0]*x+m[4]*y+m[8]*z+m[12])/w,(m[1]*x+m[5]*y+m[9]*z+m[13])/w,w];}
 function updateLabels(vp,eye){
  for(let [id,p,n] of [['northLabel',[0,.22,-9.55],[0,0,-1]],['eastLabel',[10.4,.22,0],[1,0,0]],['southLabel',[0,.22,9.55],[0,0,1]]]){
- let t=projection(vp,p),visible=t[2]>0&&Math.abs(t[0])<.95&&Math.abs(t[1])<.85&&dot(norm([eye[0],0,eye[2]]),n)>-.12;
+ let t=projection(vp,p),visible=focus==='site'&&t[2]>0&&Math.abs(t[0])<.95&&Math.abs(t[1])<.85&&dot(norm([eye[0],0,eye[2]]),n)>-.12;
  let el=$(id);el.style.display=visible?'block':'none';el.style.left=((t[0]+1)*50)+'%';el.style.top=((1-t[1])*50)+'%';}
+ let t=projection(vp,[fountainX,.72,fountainZ]),el=$('fountainLabel');
+ el.style.display=focus==='fountain'&&t[2]>0&&Math.abs(t[0])<.95&&Math.abs(t[1])<.85?'block':'none';el.style.left=((t[0]+1)*50)+'%';el.style.top=((1-t[1])*50-4)+'%';
  $('needle').style.transform='rotate('+(-theta*180/PI)+'deg)';
  let a=((theta%TAU)+TAU)%TAU,labels=['North','North-east','East','South-east','South','South-west','West','North-west'];
- $('side').textContent=labels[Math.round(a/(PI/4))%8]+' / Exterior';
+ $('side').textContent=focus==='fountain'?'North frontage / Fountain plinth':labels[Math.round(a/(PI/4))%8]+' / Exterior';
+ $('heading').textContent=focus==='fountain'?'Fountain plinth':'North-facing house';
+ $('meta').textContent=focus==='fountain'?'Unfinished fountain plinth, west of the sit-out and car porch.':'Roads on the north, east and south. West boundary without a road. Illustrative reconstruction; road widths, surfacing and unobserved elevations are estimated.';
 }
-function render(){const scale=Math.min(devicePixelRatio,1.65,1600/Math.max(innerWidth,innerHeight));const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}gl.viewport(0,0,w,h);gl.clearColor(.59,.74,.80,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+// CPU rasterizer: same full geometry and depth-tested orbit on browsers without WebGL.
+let cpuData,depth;
+function software(vp,eye,w,h){
+ if(!cpuData||cpuData.width!==w||cpuData.height!==h){cpuData=ctx.createImageData(w,h);depth=new Float32Array(w*h);}
+ const pixels=new Uint32Array(cpuData.data.buffer);pixels.fill(0xffccbd98);depth.fill(0);
+ const project=(x,y,z)=>[vp[0]*x+vp[4]*y+vp[8]*z+vp[12],vp[1]*x+vp[5]*y+vp[9]*z+vp[13],vp[3]*x+vp[7]*y+vp[11]*z+vp[15]];
+ function clip(poly){let out=[];for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],A=a[2]>.12,B=b[2]>.12;if(A)out.push(a);if(A!==B){let t=(.12-a[2])/(b[2]-a[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,.12]);}}return out}
+ function raster(a,b,c,color){
+   const screen=p=>[(p[0]/p[2]+1)*w*.5,(1-p[1]/p[2])*h*.5,1/p[2]];a=screen(a);b=screen(b);c=screen(c);
+   let ax=a[0],ay=a[1],bx=b[0],by=b[1],cx=c[0],cy=c[1],area=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);if(Math.abs(area)<.001)return;
+   let x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(w-1,Math.ceil(Math.max(ax,bx,cx))),y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(h-1,Math.ceil(Math.max(ay,by,cy)));if(x0>x1||y0>y1)return;
+   let uX=(by-cy)/area,uY=(cx-bx)/area,vX=(cy-ay)/area,vY=(ax-cx)/area;
+   for(let y=y0;y<=y1;y++){let u=((by-cy)*(x0+.5-cx)+(cx-bx)*(y+.5-cy))/area,v=((cy-ay)*(x0+.5-cx)+(ax-cx)*(y+.5-cy))/area,idx=y*w+x0;
+    for(let x=x0;x<=x1;x++,idx++,u+=uX,v+=vX){let k=1-u-v;if(u>=-.00001&&v>=-.00001&&k>=-.00001){let z=u*a[2]+v*b[2]+k*c[2];if(z>depth[idx]){depth[idx]=z;pixels[idx]=color}}}
+   }
+ }
+ for(let i=0;i<V.length;i+=30){let nx=V[i+3],ny=V[i+4],nz=V[i+5];let dx=eye[0]-V[i],dy=eye[1]-V[i+1],dz=eye[2]-V[i+2];
+   if(nx*dx+ny*dy+nz*dz<-.01)continue;
+   let q=clip([project(V[i],V[i+1],V[i+2]),project(V[i+10],V[i+11],V[i+12]),project(V[i+20],V[i+21],V[i+22])]);if(q.length<3)continue;
+   let shade=.63+.13*Math.max(ny,0)+.32*Math.max(0,nx*sun[0]+ny*sun[1]+nz*sun[2]),kind=V[i+9];
+   let grain=kind===4?.035*Math.sin(i*1.7):0;let r=clamp(Math.round(255*V[i+6]*(shade+grain)),0,255),g=clamp(Math.round(255*V[i+7]*(shade+grain)),0,255),b=clamp(Math.round(255*V[i+8]*(shade+.07+grain)),0,255);let color=(0xff000000|(b<<16)|(g<<8)|r)>>>0;
+   for(let j=1;j<q.length-1;j++)raster(q[0],q[j],q[j+1],color);
+ }
+ ctx.putImageData(cpuData,0,0);
+}
+function render(){const scale=Math.min(devicePixelRatio,gl?1.65:1, (gl?1600:950)/Math.max(innerWidth,innerHeight));const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  let aspect=w/h, fov=(aspect<.72?59:45)*PI/180;let rr=radius*(aspect<.72?1.36:1);
- let eye=[rr*Math.sin(theta)*Math.cos(pitch),target[1]+rr*Math.sin(pitch),-rr*Math.cos(theta)*Math.cos(pitch)];let vp=matmul(perspective(fov,aspect,.1,120),look(eye,target));
- gl.uniformMatrix4fv(loc.uVP,false,vp);gl.uniform3fv(loc.uEye,eye);gl.drawArrays(gl.TRIANGLES,0,count);updateLabels(vp,eye);}
-function choose(name){let v={north:[0,.38,29],east:[PI/2,.45,31],south:[PI,.45,31],west:[3*PI/2,.44,31],overview:[PI/4,1.04,35]}[name];if(!v)return;theta=v[0];pitch=v[1];radius=v[2];selected=name;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));render();}
-function reset(){theta=.50;pitch=.53;radius=31.8;selected='';document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));render()}
+ let eye=[target[0]+rr*Math.sin(theta)*Math.cos(pitch),target[1]+rr*Math.sin(pitch),target[2]-rr*Math.cos(theta)*Math.cos(pitch)];let vp=matmul(perspective(fov,aspect,.1,120),look(eye,target));
+ if(gl){gl.viewport(0,0,w,h);gl.clearColor(.59,.74,.80,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc.uVP,false,vp);gl.uniform3fv(loc.uEye,eye);gl.drawArrays(gl.TRIANGLES,0,count);}else software(vp,eye,w,h);
+ updateLabels(vp,eye);}
+function choose(name){let v={north:[0,.38,29],east:[PI/2,.45,31],south:[PI,.45,31],west:[3*PI/2,.44,31],overview:[PI/4,1.04,35],fountain:[.13,.56,11.6]}[name];if(!v)return;theta=v[0];pitch=v[1];radius=v[2];selected=name;focus=name==='fountain'?'fountain':'site';target.splice(0,3,...(focus==='fountain'?[fountainX,.82,fountainZ]:[0,2.25,0]));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));render();}
+function reset(){theta=.50;pitch=.53;radius=31.8;selected='';focus='site';target.splice(0,3,0,2.25,0);document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));render()}
 function rotate(t){if(!auto)return;if(prev)theta=(theta+Math.min(t-prev,50)*.00028)%TAU;prev=t;render();frame=requestAnimationFrame(rotate);}
 function toggle(){auto=!auto;elAuto.classList.toggle('active',auto);elAuto.setAttribute('aria-pressed',String(auto));if(auto){prev=0;frame=requestAnimationFrame(rotate);}else cancelAnimationFrame(frame)}
 function stop(){if(auto)toggle();$('notice').style.display='none';}
-function zoom(factor){radius=clamp(radius*factor,17.0,54);render()}
+function zoom(factor){radius=clamp(radius*factor,focus==='fountain'?8:17.0,54);render()}
 let points=new Map();const getDist=()=>{let [a,b]=points.values();return Math.hypot(a.x-b.x,a.y-b.y)};
 canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,{x:e.clientX,y:e.clientY});};
 canvas.onpointermove=e=>{let a=points.get(e.pointerId);if(!a)return;let d=points.size===2?getDist():0;let x=e.clientX,y=e.clientY;points.set(e.pointerId,{x,y});if(d){zoom(d/Math.max(1,getDist()));return;}theta-= (x-a.x)*.008;pitch=clamp(pitch+(y-a.y)*.0055,.12,1.20);selected='';document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));render()};
