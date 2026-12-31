@@ -46,48 +46,32 @@ function frontWindow(x,y,z,w,h,face=-1){
  for(let k of [-1,1])box(x,y+k*(h/2-.023),z+face*.065,w,.045,.075,M.wood);
  box(x,y,z+face*.065,.05,h,.075,M.wood);
 }
-// North and south roads extend west; the east road extends north past the north junction.
-box(-5,-.31,-4.5,65,.55,65,M.grass);
-// Natural-grade vacant land on either side and beyond the southern road.
-box(-23.4,-.013,.20,28.5,.035,20.8,M.soil);
-box(19.6,-.013,.25,14.7,.035,20.8,M.soil);
-box(-9.3,-.013,18.4,55.6,.035,13.5,M.soil);
-box(-7.0,-.013,-24.0,60.5,.035,25.0,M.soil);
-box(0,-.045,0,16.10,.12,14.90,M.soil);
-const rise=0;
-// Illustrative vacant housing sites; no claim of a surveyed subdivision or actual dimensions.
-const siteGroups=[
- {name:'north',x0:-8.05,x1:8.02,z0:-21.50,z1:-11.72,axis:'x',n:3},
- {name:'northExtensionWest',x0:-.50,x1:8.02,z0:-34.50,z1:-21.78,axis:'z',n:3},
- {name:'northExtensionEast',x0:12.52,x1:22.55,z0:-34.50,z1:-11.72,axis:'z',n:5},
- {name:'northwest',x0:-33.0,x1:-8.05,z0:-21.50,z1:-11.72,axis:'x',n:5},
- {name:'east',x0:12.52,x1:22.55,z0:-11.32,z1:11.32,axis:'z',n:4},
- {name:'south',x0:-8.05,x1:12.20,z0:11.72,z1:22.10,axis:'x',n:4},
- {name:'southwest',x0:-33.0,x1:-8.05,z0:11.72,z1:22.10,axis:'x',n:5},
- {name:'westNorth',x0:-33.0,x1:-8.30,z0:-7.44,z1:-.12,axis:'x',n:5},
- {name:'westSouth',x0:-33.0,x1:-8.30,z0:.12,z1:7.44,axis:'x',n:5}
-];
-const landA=[.66,.54,.37,3],landB=[.61,.50,.35,3],surveyLine=[.83,.80,.70,1],surveyStone=[.88,.86,.79,1];
-function markSite(x0,x1,z0,z1,k){
- let x=(x0+x1)/2,z=(z0+z1)/2,w=x1-x0,d=z1-z0;
- box(x,.005,z,w,.036,d,k%2?landB:landA);
- for(let zz of [z0,z1])box(x,.028,zz,w,.028,.075,surveyLine);
- for(let xx of [x0,x1])box(xx,.028,z,.075,.028,d,surveyLine);
- for(let xx of [x0,x1])for(let zz of [z0,z1])box(xx,.15,zz,.13,.30,.13,surveyStone);
+// Anonymous, normalized layout geometry. The source file and identifying annotations are not included.
+const layout={"outer":[[-81.352,-59.917],[-80.09,-52.602],[18.411,-52.54],[19.84,-50.583],[25.605,32.01],[77.692,30.069],[84.394,48.962],[30.931,51.305],[-21.257,46.932],[-19.129,19.264],[-45.164,19.34],[-45.814,-19.488],[-82.898,-18.659],[-81.488,-27.25],[-84.077,-47.157],[-86.47,-49.728],[-88.992,-58.238]],"blocks":[[[-77.895,-47.311],[-76.946,-48.015],[-37.786,-48.078],[-36.835,-47.276],[-36.86,-33.059],[-37.704,-32.255],[-75.74,-32.228],[-76.698,-32.937]],[[-31.449,-47.282],[-30.5,-47.987],[7.082,-47.942],[8.033,-47.14],[8.014,-33.017],[7.058,-32.218],[-30.642,-32.175],[-31.481,-32.971]],[[13.426,-47.24],[14.374,-47.945],[20.214,-48.022],[21.979,-32.206],[14.233,-32.133],[13.393,-32.929]],[[-76.271,-28.018],[-75.322,-28.723],[-37.838,-28.872],[-36.887,-28.069],[-36.837,6.679],[-37.779,7.29],[-45.526,7.363],[-45.814,-19.488],[-75.592,-18.85]],[[-31.515,-27.888],[-30.559,-28.686],[7.036,-28.829],[7.869,-27.939],[8.049,-11.922],[6.863,-11.042],[-30.719,-11.086],[-31.559,-11.883]],[[-31.599,-6.706],[-30.518,-7.686],[-7.745,-7.648],[-7.602,7.331],[-30.829,7.364],[-31.668,6.568]],[[13.261,-28.039],[14.217,-28.838],[22.292,-28.8],[24.371,-4.965],[13.369,-4.87]],[[13.369,-4.87],[24.371,-4.965],[25.2,19.089],[13.178,19.32]],[[13.178,19.32],[25.2,19.089],[25.643,42.276],[14.045,41.305],[13.206,40.508]],[[-45.4,11.795],[-19.819,11.789],[-18.987,12.68],[-19.129,19.264],[-45.164,19.34]],[[-13.601,12.673],[-12.652,11.969],[6.879,11.841],[7.942,12.649],[7.944,26.491],[7.093,27.388],[-13.437,27.371],[-14.277,26.575]],[[-14.751,31.541],[-13.683,30.748],[7.189,30.689],[8.022,31.579],[7.929,39.013],[-15.297,39.046]],[[25.605,32.01],[35.964,31.506],[43.186,30.935],[50.387,30.645],[57.358,30.438],[65.0,30.265],[65.952,40.295],[64.983,41.281],[31.323,42.85],[25.643,42.276]],[[69.156,30.196],[77.692,30.069],[81.642,40.535],[71.277,41.133],[70.312,40.519]],[[13.284,45.597],[14.351,44.804],[31.084,46.133],[83.073,43.998],[84.394,48.962],[30.931,51.305],[13.305,49.93]],[[-15.297,39.046],[7.929,39.013],[7.835,49.555],[-15.919,47.583]]],"parkIndices":[7,14,15],"house":[[-7.745,-7.648],[7.064,-7.641],[8.015,-6.839],[7.932,6.622],[6.977,7.42],[-7.602,7.331]],"edges":[[[-77.154,-48.03],[20.267,-47.933]],[[-0.93,-42.707],[8.004,-42.694]],[[13.368,-42.685],[20.811,-42.682]],[[-75.41,-18.933],[-77.976,-47.276]],[[-77.57,-42.771],[-65.452,-42.766]],[[-46.682,-42.741],[-36.855,-42.739]],[[-65.456,-39.761],[-46.685,-39.746]],[[-31.495,-39.734],[-25.329,-39.721]],[[-75.726,-32.277],[-37.767,-32.236]],[[-77.094,-37.523],[-65.461,-37.514]],[[-46.691,-37.499],[-36.865,-37.488]],[[-30.618,-32.229],[7.093,-32.2]],[[14.241,-32.184],[21.955,-32.177]],[[-0.939,-37.456],[7.994,-37.443]],[[13.359,-37.443],[21.355,-37.431]],[[-45.796,-18.296],[-36.886,-18.284]],[[-46.001,-23.548],[-36.876,-23.535]],[[-45.704,-13.049],[-36.895,-13.042]],[[-45.613,-7.792],[-36.904,-7.791]],[[-45.588,-2.549],[-36.914,-2.54]],[[-36.876,-28.038],[-37.77,-28.785]],[[14.239,-28.743],[22.348,-28.735]],[[13.341,-21.992],[23.053,-21.978]],[[13.333,-15.992],[23.644,-15.985]],[[13.318,-4.94],[24.42,-4.93]],[[13.319,-9.443],[24.218,-9.433]],[[13.348,-27.992],[14.239,-28.743]],[[-1.852,-22.753],[7.974,-22.742]],[[-1.86,-16.753],[7.966,-16.742]],[[-7.91,-19.755],[-1.855,-19.757]],[[-31.514,-26.294],[-25.347,-26.29]],[[-31.519,-24.047],[-25.352,-24.044]],[[-31.525,-21.791],[-25.359,-21.788]],[[-31.531,-19.545],[-25.353,-19.541]],[[-31.525,-17.298],[-25.359,-17.285]],[[-31.531,-15.042],[-25.364,-15.039]],[[-36.925,6.597],[-36.876,-28.038]],[[-36.866,-32.986],[-36.845,-47.232]],[[-46.7,-32.248],[-46.683,-47.993]],[[-52.957,-32.256],[-52.929,-48.0]],[[-59.214,-32.255],[-59.185,-48.009]],[[-65.46,-32.263],[-65.442,-48.017]],[[-31.56,6.607],[-31.537,-6.89]],[[-25.302,7.364],[-25.282,-7.641]],[[-19.056,7.362],[-19.025,-7.632]],[[-13.691,7.372],[-13.672,-7.633]],[[-30.666,7.355],[-31.56,6.607]],[[-31.538,-11.848],[-31.511,-28.028]],[[-26.894,-11.089],[-26.889,-15.041]],[[-22.241,-11.087],[-22.236,-15.039]],[[-17.599,-11.086],[-17.594,-15.029]],[[-12.947,-11.074],[-12.941,-15.027]],[[-30.644,-11.091],[-31.538,-11.848]],[[-30.618,-32.229],[-31.512,-32.986]],[[-19.937,11.867],[-45.258,11.839]],[[-36.913,2.095],[-45.497,2.091]],[[-36.925,6.597],[-37.815,7.348]],[[7.064,-7.612],[-30.647,-7.641]],[[-1.885,-0.118],[-31.554,-0.142]],[[7.067,-11.062],[-30.644,-11.091]],[[-46.002,-19.501],[-45.992,-28.799]],[[-53.155,-19.46],[-53.141,-28.806]],[[-60.297,-19.409],[-60.29,-28.812]],[[-67.446,-19.255],[-67.439,-28.819]],[[-13.688,19.117],[-13.679,12.625]],[[-13.437,27.302],[-14.275,26.548]],[[-26.194,19.149],[-26.183,11.86]],[[-32.457,19.226],[-32.439,11.852]],[[-38.708,19.294],[-38.696,11.844]],[[-19.937,11.867],[-19.043,12.615]],[[-37.738,-47.989],[-36.845,-47.232]],[[-76.688,-33.019],[-75.726,-32.277]],[[7.907,26.567],[7.927,12.643]],[[1.635,39.014],[1.649,30.758]],[[1.652,27.308],[1.665,19.061]],[[-3.718,39.005],[-3.716,30.758]],[[-3.702,27.308],[-3.701,19.08]],[[-9.083,39.005],[-9.069,30.749]],[[-9.066,27.298],[-9.056,19.099]],[[7.016,27.318],[7.907,26.567]],[[0.773,19.063],[0.787,11.888]],[[-1.867,-11.065],[-1.844,-28.753]],[[7.994,-32.941],[8.015,-47.196]],[[-0.949,-32.205],[-0.92,-47.949]],[[-7.206,-32.213],[-7.177,-47.957]],[[-13.452,-32.211],[-13.434,-47.965]],[[-19.708,-32.219],[-19.69,-47.973]],[[14.241,-32.184],[13.359,-32.94]],[[-25.329,-39.721],[-0.934,-39.702]],[[-7.915,-15.025],[-7.898,-28.76]],[[-15.957,-15.03],[-15.939,-28.765]],[[25.425,25.01],[13.273,25.003]],[[25.666,31.014],[13.265,31.003]],[[25.703,37.016],[13.257,37.003]],[[19.982,39.112],[13.251,39.098]],[[25.7,42.325],[25.715,32.04]],[[22.837,42.092],[22.846,37.012]],[[19.974,41.86],[19.988,37.007]],[[7.016,27.318],[-13.437,27.302]],[[7.013,30.768],[-13.711,30.748]],[[7.892,39.022],[-15.249,38.992]],[[7.908,31.515],[7.013,30.768]],[[79.703,35.151],[69.643,35.564]],[[78.893,32.929],[69.411,33.324]],[[65.215,41.309],[30.798,42.738]],[[65.53,35.742],[57.747,36.063]],[[65.299,33.492],[57.617,33.819]],[[71.106,41.061],[70.141,40.358]],[[-14.658,31.495],[-13.711,30.748]],[[-14.275,26.548],[-13.688,19.117]],[[73.791,40.952],[73.461,35.409]],[[76.465,40.843],[76.134,35.3]],[[57.423,30.434],[58.078,41.606]],[[50.271,30.627],[50.941,41.904]],[[43.138,31.019],[43.803,42.201]],[[36.004,31.43],[36.655,42.498]],[[60.432,35.954],[60.751,41.497]],[[63.106,35.835],[63.437,41.379]],[[-25.226,-47.999],[-25.48,-32.192]],[[-25.397,-28.704],[-25.388,-14.956]],[[-25.388,-14.956],[-7.988,-15.099]],[[-7.745,-7.648],[-7.602,7.331]],[[-7.141,11.781],[-7.227,19.121]],[[-13.744,19.257],[7.925,19.051]]]};
+box(-6,-.31,4,215,.55,143,M.soil);
+function polygon(points,y,material){
+ const pp=points.map(q=>[q[0],y,q[1]]), area=points.reduce((a,q,i)=>{let k=points[(i+1)%points.length];return a+q[0]*k[1]-k[0]*q[1]},0);
+ const ids=points.map((_,i)=>i);if(area<0)ids.reverse();
+ const cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const inside=(p,a,b,c)=>cr(a,b,p)>=-.0001&&cr(b,c,p)>=-.0001&&cr(c,a,p)>=-.0001;
+ let guard=0;
+ while(ids.length>2&&guard++<points.length*points.length){
+  let ok=false;
+  for(let i=0;i<ids.length;i++){let j=ids[(i+ids.length-1)%ids.length],k=ids[i],l=ids[(i+1)%ids.length],A=points[j],B=points[k],C=points[l];
+   if(cr(A,B,C)<1e-7||ids.some(z=>z!==j&&z!==k&&z!==l&&inside(points[z],A,B,C)))continue;
+   tri(pp[j],pp[l],pp[k],material,[0,1,0]);ids.splice(i,1);ok=true;break;
+  }
+  if(!ok)break;
+ }
 }
-for(let g of siteGroups){for(let k=0;k<g.n;k++){let x0=g.x0,x1=g.x1,z0=g.z0,z1=g.z1;
- if(g.axis==='x'){x0=g.x0+(g.x1-g.x0)*k/g.n;x1=g.x0+(g.x1-g.x0)*(k+1)/g.n;}
- else{z0=g.z0+(g.z1-g.z0)*k/g.n;z1=g.z0+(g.z1-g.z0)*(k+1)/g.n;}
- markSite(x0,x1,z0,z1,k);
-}}
-
-box(-12.4,.015,-9.55,49.2,.065,3.65,M.road);
-box(10.18,.015,-12.5625,3.8,.065,47.875,M.road);
-box(-12.4,.015,9.55,49.2,.065,3.65,M.road);
-for(let [x,z,w,d] of [[8.20,-23.96,.20,25.1],[12.22,-23.96,.20,25.1],[-22.65,-7.85,28.7,.35],[-22.65,-11.43,28.7,.18],[-22.65,7.85,28.7,.35],[-22.65,11.43,28.7,.18],[0,-7.85,16.6,.35],[8.45,0,.30,15.4],[0,7.85,16.6,.35],[0,-11.43,16.6,.18],[12.19,0,.18,15.4],[0,11.43,16.6,.18]])box(x,.058,z,w,.10,d,M.curb);
-// Road surface joints are illustrative, not signs of exact actual paving.
-for(let z of [-9.55,9.55])for(let i=-35;i<=11;i+=3)box(i,.053,z,1.0,.003,.035,mat('curb'));
-for(let z=-35;z<=8;z+=3)box(10.18,.053,z,.035,.003,1.0,mat('curb'));
+function lineGround(a,b,w,y,m){let dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1,nx=-dz*w/(2*len),nz=dx*w/(2*len);
+ quad([a[0]+nx,y,a[1]+nz],[b[0]+nx,y,b[1]+nz],[b[0]-nx,y,b[1]-nz],[a[0]-nx,y,a[1]-nz],m,[0,1,0]);}
+polygon(layout.outer,.019,M.road);
+const plotMat=[.66,.55,.39,3],parkMat=[.36,.48,.25,4],boundary=[.86,.82,.71,1];
+layout.blocks.forEach((b,i)=>{polygon(b,.029,layout.parkIndices.includes(i)?parkMat:plotMat);if(!layout.parkIndices.includes(i))for(let j=0;j<b.length;j++)lineGround(b[j],b[(j+1)%b.length],.065,.045,boundary);});
+for(let [a,b] of layout.edges)lineGround(a,b,.065,.046,boundary);
+polygon(layout.house,.049,M.soil);
+const rise=0;
 // Road and vacant land share natural grade; only original house floor and steps remain raised.
 const raisedStart=V.length;
 box(0,.035,0,10.7,.15,10.5,M.concrete);
@@ -216,20 +200,13 @@ function neighbourhoodHouse(x,z,w,d,floors,look,style){
  railX(x,z+d*.48,w,h+.39,.30,T);railX(x,z-d*.48,w,h+.39,.30,T);
  railZ(x-w*.48,z,d,h+.39,.30,T);railZ(x+w*.48,z,d,h+.39,.30,T);
 }
-// Occupied lots separated by vacant lots, all at natural grade.
-// Nearest north-facing western parcel left vacant.
-neighbourhoodHouse(-25.5,-4.12,3.28,3.70,2,-1,1);
-neighbourhoodHouse(-15.8,-16.35,3.55,4.10,1,1,2);
-neighbourhoodHouse(-30.5,-16.10,3.35,3.75,1,1,3);
-// Nearest southern western dwelling removed; its plot remains vacant.
-neighbourhoodHouse(-30.5,4.02,3.35,3.45,1,1,2);
-neighbourhoodHouse(-25.5,16.25,3.4,3.8,1,-1,1);
+// Scattered illustrative homes farther away, with neighbouring plots left vacant.
+function mapped(x,y){let dx=x-1005,dy=y-822;return [(dx*.998-dy*.061)*.112,(dx*.061+dy*.998)*.094];}
+for(let [px,py,w,d,f,style] of [[747,785,3.2,3.5,1,2],[803,876,3.1,3.2,1,3],[625,790,3.1,3.6,2,1],[600,454,3.1,3.5,1,2]]){let [x,z]=mapped(px,py);neighbourhoodHouse(x,z,w,d,f,1,style);}
 // Landscape context is generic. No trees on the western side of the house.
 function cylinder(x,z,r1,r2,y0,y1,m,n=10){for(let i=0;i<n;i++){let a=i*TAU/n,b=(i+1)*TAU/n;let A=[x+r1*Math.cos(a),y0,z+r1*Math.sin(a)],B=[x+r1*Math.cos(b),y0,z+r1*Math.sin(b)],C=[x+r2*Math.cos(b),y1,z+r2*Math.sin(b)],D=[x+r2*Math.cos(a),y1,z+r2*Math.sin(a)];let nrm=norm([Math.cos((a+b)/2),(r1-r2)/(y1-y0),Math.sin((a+b)/2)]);quad(A,B,C,D,m,nrm);tri([x,y1,z],D,C,m,[0,1,0]);}}
 function ellipsoid(x,y,z,rx,ry,rz,m,n=12,k=7){for(let j=0;j<k;j++){let p0=-PI/2+PI*j/k,p1=-PI/2+PI*(j+1)/k;for(let i=0;i<n;i++){let a0=TAU*i/n,a1=TAU*(i+1)/n;const p=(a,b)=>[x+rx*Math.cos(a)*Math.cos(b),y+ry*Math.sin(b),z+rz*Math.sin(a)*Math.cos(b)];let A=p(a0,p0),B=p(a1,p0),C=p(a1,p1),D=p(a0,p1);let mid=norm([(A[0]+B[0]+C[0]+D[0]-4*x)/rx,(A[1]+B[1]+C[1]+D[1]-4*y)/ry,(A[2]+B[2]+C[2]+D[2]-4*z)/rz]);quad(A,B,C,D,m,mid);}}}
 function tree(x,z,h){cylinder(x,z,.12,.075,0,h*.75,M.trunk,9);for(let i=0;i<4;i++){let a=i*TAU/4+rand()*.5;ellipsoid(x+Math.cos(a)*h*.16,h*.73+rand()*.34,z+Math.sin(a)*h*.16,h*.30,h*.33,h*.27,[M.leaf1,M.leaf2,M.leaf3,M.leaf2][i]);}ellipsoid(x,h*.98,z,h*.31,h*.23,h*.29,M.leaf2)}
-for(let i=4;i<8;i++){tree(-32+i*6.1,24.2+rand()*1.9,2.5+rand()*2.2)}
-for(let i=1;i<6;i++)tree(25.0+rand()*1.1,-12+i*4.6,2.6+rand()*1.8);
 // Low, scattered roadside plants beyond the north road; no tall trees or new buildings.
 function roadsideShrub(x,z,h){
  cylinder(x,z,.035,.019,0,h*.58,M.trunk,7);
@@ -239,7 +216,8 @@ function roadsideShrub(x,z,h){
  }
  ellipsoid(x,h*.78,z,h*.20,h*.19,h*.19,M.leaf2,8,5);
 }
-for(let [x,z,h] of [[-10.0,-13.0,.62],[-5.5,-14.1,.78],[-2.5,-12.9,.72],[-.7,-15.0,.58],[1.8,-12.6,.71],[4.9,-14.6,.85],[7.3,-13.1,.59],[-21.0,-13.5,.62],[-27.0,-12.8,.77]])roadsideShrub(x,z,h);
+// Plants on the north side of the road and within the park, at natural grade.
+for(let [px,py,h] of [[935,692,.58],[970,681,.82],[1001,683,.64],[1040,684,.74],[905,693,.63],[855,692,.68],[1150,800,.66],[1190,825,.85],[1160,880,.58],[1200,925,.75],[1165,979,.62],[1197,974,.74]]){let [x,z]=mapped(px,py);roadsideShrub(x,z,h)}
 const count=V.length/10;
 function matmul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
 function look(eye,target){let z=norm(sub(eye,target)),x=norm(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1])}
@@ -290,7 +268,7 @@ function updateLabels(vp,eye){
  let a=((theta%TAU)+TAU)%TAU,labels=['North','North-east','East','South-east','South','South-west','West','North-west'];
  $('side').textContent=labels[Math.round(a/(PI/4))%8]+' / House exterior';
  $('heading').textContent='House overview';
- $('meta').textContent='Courtyard House · exterior 360°. Surrounding roads, vacant sites and neighbouring homes are shown for context.';
+ $('meta').textContent='Courtyard House · 360° Digital House Tour.';
 }
 // CPU rasterizer: same full geometry and depth-tested orbit on browsers without WebGL.
 let cpuData,depth;
@@ -319,7 +297,7 @@ function software(vp,eye,w,h){
 }
 function render(){const scale=Math.min(devicePixelRatio,gl?1.65:1, (gl?1600:950)/Math.max(innerWidth,innerHeight));const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  let aspect=w/h, fov=(aspect<.72?59:45)*PI/180;let rr=radius*(aspect<.72?1.36:1);
- let eye=[target[0]+rr*Math.sin(theta)*Math.cos(pitch),target[1]+rr*Math.sin(pitch),target[2]-rr*Math.cos(theta)*Math.cos(pitch)];let vp=matmul(perspective(fov,aspect,.1,240),look(eye,target));
+ let eye=[target[0]+rr*Math.sin(theta)*Math.cos(pitch),target[1]+rr*Math.sin(pitch),target[2]-rr*Math.cos(theta)*Math.cos(pitch)];let vp=matmul(perspective(fov,aspect,.1,350),look(eye,target));
  if(gl){gl.viewport(0,0,w,h);gl.clearColor(.59,.74,.80,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc.uVP,false,vp);gl.uniform3fv(loc.uEye,eye);gl.drawArrays(gl.TRIANGLES,0,count);}else software(vp,eye,w,h);
  updateLabels(vp,eye);}
 function choose(name){if(name!=='overview')return;focus='site';selected=name;theta=.49;pitch=.53;radius=31.8;target.splice(0,3,0,2.25,0);document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));render();}
@@ -327,7 +305,7 @@ function reset(){choose('overview')}
 function rotate(t){if(!auto)return;if(prev)theta=(theta+Math.min(t-prev,50)*.00028)%TAU;prev=t;render();frame=requestAnimationFrame(rotate);}
 function toggle(){auto=!auto;elAuto.classList.toggle('active',auto);elAuto.setAttribute('aria-pressed',String(auto));if(auto){prev=0;frame=requestAnimationFrame(rotate);}else cancelAnimationFrame(frame)}
 function stop(){if(auto)toggle();$('notice').style.display='none';}
-function zoom(factor){radius=clamp(radius*factor,17.0,54);render()}
+function zoom(factor){radius=clamp(radius*factor,17.0,110);render()}
 let points=new Map();const getDist=()=>{let [a,b]=points.values();return Math.hypot(a.x-b.x,a.y-b.y)};
 canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,{x:e.clientX,y:e.clientY});};
 canvas.onpointermove=e=>{let a=points.get(e.pointerId);if(!a)return;let d=points.size===2?getDist():0;let x=e.clientX,y=e.clientY;points.set(e.pointerId,{x,y});if(d){zoom(d/Math.max(1,getDist()));return;}theta-= (x-a.x)*.008;pitch=clamp(pitch+(y-a.y)*.0055,.12,1.20);selected='';document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));render()};
